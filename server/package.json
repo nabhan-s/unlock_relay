@@ -1,0 +1,32 @@
+{
+  "name": "remote-unlock-relay",
+  "version": "1.0.0",
+  "description": "WebSocket relay server for remote macOS lock screen unlock (PoC)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "pm2:start": "pm2 start server.js --name unlock-relay",
+    "pm2:stop": "pm2 stop unlock-relay",
+    "pm2:restart": "pm2 restart unlock-relay",
+    "pm2:logs": "pm2 logs unlock-relay"
+  },
+  "keywords": [
+    "websocket",
+    "macos",
+    "unlock",
+    "relay",
+    "remote"
+  ],
+  "author": "Nabhan",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.14.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

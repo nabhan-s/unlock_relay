@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔓 Remote Mac Unlock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background-color: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .status-indicator.disconnected {
+            background-color: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: none;
+        }
+
+        .status-indicator.waiting {
+            background-color: #f59e0b;
+            box-shadow: 0 0 10px #f59e0b;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .mac-status {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .unlock-button {
+            width: 100%;
+            max-width: 300px;
+            height: 120px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .unlock-button.enabled {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .unlock-button.enabled:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.4);
+        }
+
+        .unlock-button.enabled:active {
+            transform: translateY(-2px);
+        }
+
+        .unlock-button.disabled {
+            background: #6b7280;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .unlock-button.sending {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            animation: sending 1s ease-in-out;
+        }
+
+        @keyframes sending {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(0.95);
+            }
+        }
+
+        .log-container {
+            margin-top: 30px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .log-entry .timestamp {
+            color: #a78bfa;
+            margin-right: 8px;
+        }
+
+        .log-entry.success {
+            color: #10b981;
+        }
+
+        .log-entry.error {
+            color: #ef4444;
+        }
+
+        .log-entry.info {
+            color: #60a5fa;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .warning {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #fca5a5;
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .unlock-button {
+                height: 100px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔓 Remote Mac Unlock</h1>
+        
+        <div class="status-card">
+            <div class="connection-status">
+                <span class="status-indicator disconnected" id="wsStatus"></span>
+                <span id="wsStatusText">Connecting to server...</span>
+            </div>
+            
+            <div class="mac-status" id="macStatus">
+                <strong>Mac Status:</strong> <span id="macStatusText">Unknown</span>
+            </div>
+        </div>
+
+        <button class="unlock-button disabled" id="unlockBtn" disabled>
+            🔒 UNLOCK MAC
+        </button>
+
+        <div class="log-container" id="logContainer">
+            <div class="log-entry info">
+                <span class="timestamp">[SYSTEM]</span>
+                <span>Initializing control interface...</span>
+            </div>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ PoC Security Warning</strong>
+            This is a proof-of-concept with NO AUTHENTICATION. Do not expose to the public internet without proper security measures (wss://, authentication, etc.)
+        </div>
+
+        <div class="footer">
+            Remote Unlock System v1.0 | PoC Only
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const WS_URL = `ws://${window.location.hostname}:${window.location.port}`;
+        const RECONNECT_DELAY = 3000;
+
+        // State
+        let ws = null;
+        let reconnectTimer = null;
+        let macOnline = false;
+
+        // DOM elements
+        const wsStatus = document.getElementById('wsStatus');
+        const wsStatusText = document.getElementById('wsStatusText');
+        const macStatusText = document.getElementById('macStatusText');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const logContainer = document.getElementById('logContainer');
+
+        // Initialize WebSocket connection
+        function connect() {
+            addLog('Connecting to relay server...', 'info');
+            
+            try {
+                ws = new WebSocket(WS_URL);
+
+                ws.onopen = () => {
+                    addLog('✅ Connected to relay server', 'success');
+                    wsStatus.className = 'status-indicator connected';
+                    wsStatusText.textContent = 'Connected to server';
+                    
+                    // Register as controller
+                    ws.send(JSON.stringify({
+                        type: 'register',
+                        role: 'controller'
+                    }));
+                    
+                    // Clear any pending reconnect
+                    if (reconnectTimer) {
+                        clearTimeout(reconnectTimer);
+                        reconnectTimer = null;
+                    }
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleMessage(message);
+                    } catch (err) {
+                        console.error('Failed to parse message:', err);
+                    }
+                };
+
+                ws.onclose = () => {
+                    addLog('❌ Disconnected from relay server', 'error');
+                    wsStatus.className = 'status-indicator disconnected';
+                    wsStatusText.textContent = 'Disconnected';
+                    updateMacStatus(false);
+                    
+                    // Attempt reconnection
+                    reconnectTimer = setTimeout(connect, RECONNECT_DELAY);
+                };
+
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    addLog('⚠️ Connection error', 'error');
+                };
+
+            } catch (err) {
+                console.error('Failed to create WebSocket:', err);
+                addLog('Failed to connect, retrying...', 'error');
+                reconnectTimer = setTimeout(connect, RECONNECT_DELAY);
+            }
+        }
+
+        // Handle incoming messages
+        function handleMessage(message) {
+            console.log('Received:', message);
+
+            switch (message.type) {
+                case 'greeting':
+                    addLog(`Server: ${message.message}`, 'info');
+                    break;
+
+                case 'client_status':
+                    const isOnline = message.status === 'online';
+                    updateMacStatus(isOnline, message.count);
+                    if (isOnline) {
+                        addLog(`✅ Mac agent is online (${message.count} connected)`, 'success');
+                    } else {
+                        addLog('⚠️ No Mac agents connected', 'info');
+                    }
+                    break;
+
+                case 'command_sent':
+                    addLog(`✅ Unlock command sent to ${message.clients} Mac(s)`, 'success');
+                    unlockBtn.classList.remove('sending');
+                    unlockBtn.classList.add('enabled');
+                    setTimeout(() => {
+                        unlockBtn.disabled = false;
+                    }, 1000);
+                    break;
+
+                case 'error':
+                    addLog(`❌ Error: ${message.message}`, 'error');
+                    unlockBtn.classList.remove('sending');
+                    unlockBtn.classList.add('enabled');
+                    unlockBtn.disabled = false;
+                    break;
+
+                default:
+                    console.log('Unknown message type:', message.type);
+            }
+        }
+
+        // Update Mac connection status
+        function updateMacStatus(isOnline, count = 0) {
+            macOnline = isOnline;
+            
+            if (isOnline) {
+                macStatusText.textContent = `Online (${count} agent${count !== 1 ? 's' : ''} connected)`;
+                macStatusText.style.color = '#10b981';
+                unlockBtn.disabled = false;
+                unlockBtn.classList.remove('disabled');
+                unlockBtn.classList.add('enabled');
+            } else {
+                macStatusText.textContent = 'Offline - No agents connected';
+                macStatusText.style.color = '#ef4444';
+                unlockBtn.disabled = true;
+                unlockBtn.classList.remove('enabled');
+                unlockBtn.classList.add('disabled');
+            }
+        }
+
+        // Send unlock command
+        function sendUnlockCommand() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('❌ Not connected to server', 'error');
+                return;
+            }
+
+            if (!macOnline) {
+                addLog('❌ Mac is not online', 'error');
+                return;
+            }
+
+            addLog('🔓 Sending UNLOCK command...', 'info');
+            unlockBtn.classList.remove('enabled');
+            unlockBtn.classList.add('sending');
+            unlockBtn.disabled = true;
+
+            ws.send(JSON.stringify({
+                command: 'UNLOCK',
+                timestamp: Date.now()
+            }));
+        }
+
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="timestamp">[${timestamp}]</span><span>${message}</span>`;
+            
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+
+            // Keep only last 50 entries
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+
+        // Event listeners
+        unlockBtn.addEventListener('click', sendUnlockCommand);
+
+        // Handle visibility change (reconnect when tab becomes visible)
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && (!ws || ws.readyState !== WebSocket.OPEN)) {
+                addLog('Tab active - reconnecting...', 'info');
+                connect();
+            }
+        });
+
+        // Start connection
+        connect();
+    </script>
+</body>
+</html>

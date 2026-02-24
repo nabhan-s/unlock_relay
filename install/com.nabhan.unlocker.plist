@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Unique identifier for this daemon -->
+    <key>Label</key>
+    <string>com.nabhan.unlocker</string>
+    
+    <!-- Program to execute and its arguments -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/UnlockAgent</string>
+        <!-- Uncomment and modify the line below to use a custom server URL -->
+        <!-- <string>ws://your-server-ip:8080</string> -->
+    </array>
+    
+    <!-- Start the daemon at system boot -->
+    <key>RunAtLoad</key>
+    <true/>
+    
+    <!-- Keep the daemon running (restart if it crashes) -->
+    <key>KeepAlive</key>
+    <true/>
+    
+    <!-- Alternative: Only keep alive if it exits abnormally -->
+    <!-- This prevents restart if the daemon exits cleanly (exit code 0) -->
+    <!--
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    -->
+    
+    <!-- Working directory -->
+    <key>WorkingDirectory</key>
+    <string>/tmp</string>
+    
+    <!-- Standard output log file -->
+    <key>StandardOutPath</key>
+    <string>/tmp/unlocker.log</string>
+    
+    <!-- Standard error log file -->
+    <key>StandardErrorPath</key>
+    <string>/tmp/unlocker.err</string>
+    
+    <!-- Run as root (default for LaunchDaemons, can be explicit) -->
+    <!-- 
+    <key>UserName</key>
+    <string>root</string>
+    -->
+    
+    <!-- Environment variables (optional) -->
+    <!--
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+    -->
+    
+    <!-- Throttle restart attempts to prevent rapid crash loops -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    
+    <!-- Soft resource limits (optional but recommended) -->
+    <key>SoftResourceLimits</key>
+    <dict>
+        <!-- Max CPU usage in seconds per second (percentage) -->
+        <!-- <key>CPU</key>
+        <integer>90</integer> -->
+        
+        <!-- Max memory in bytes (100 MB) -->
+        <key>ResidentSetSize</key>
+        <integer>104857600</integer>
+        
+        <!-- Max number of open files -->
+        <key>NumberOfFiles</key>
+        <integer>256</integer>
+    </dict>
+    
+    <!-- Hard resource limits (process will be killed if exceeded) -->
+    <key>HardResourceLimits</key>
+    <dict>
+        <!-- Max memory in bytes (200 MB) -->
+        <key>ResidentSetSize</key>
+        <integer>209715200</integer>
+        
+        <!-- Max number of open files -->
+        <key>NumberOfFiles</key>
+        <integer>512</integer>
+    </dict>
+    
+    <!-- Exit timeout: How long to wait for graceful shutdown before SIGKILL -->
+    <key>ExitTimeOut</key>
+    <integer>5</integer>
+    
+    <!-- Process type: Standard daemon -->
+    <key>ProcessType</key>
+    <string>Background</string>
+    
+    <!-- Abandon process group on exit (clean shutdown) -->
+    <key>AbandonProcessGroup</key>
+    <true/>
+    
+    <!-- Nice level (process priority, -20 to 20, default 0) -->
+    <!-- Lower numbers = higher priority. Use cautiously. -->
+    <!--
+    <key>Nice</key>
+    <integer>0</integer>
+    -->
+</dict>
+</plist>

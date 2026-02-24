@@ -1,0 +1,143 @@
+# ════════════════════════════════════════════════════════════════════════════
+# Remote Unlock .gitignore
+# ════════════════════════════════════════════════════════════════════════════
+
+# ────────────────────────────────────────────────────────────────────────────
+# macOS System Files
+# ────────────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# ────────────────────────────────────────────────────────────────────────────
+# Swift & Xcode
+# ────────────────────────────────────────────────────────────────────────────
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+*.o
+*.a
+*.dylib
+*.dSYM
+*.playground
+xcuserdata/
+DerivedData/
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcworkspace/contents.xcworkspacedata
+
+# Compiled binary (but track source)
+macos-agent/UnlockAgent
+!macos-agent/UnlockAgent.swift
+
+# ────────────────────────────────────────────────────────────────────────────
+# Node.js
+# ────────────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+package-lock.json
+yarn.lock
+.pnp.*
+.pnp.js
+
+# ────────────────────────────────────────────────────────────────────────────
+# PM2
+# ────────────────────────────────────────────────────────────────────────────
+.pm2/
+pm2-*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# ────────────────────────────────────────────────────────────────────────────
+# Logs
+# ────────────────────────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+/tmp/*.log
+/tmp/*.err
+
+# ────────────────────────────────────────────────────────────────────────────
+# Environment & Config
+# ────────────────────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+config.local.json
+
+# ────────────────────────────────────────────────────────────────────────────
+# IDE & Editors
+# ────────────────────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.history/
+
+# ────────────────────────────────────────────────────────────────────────────
+# Backup Files
+# ────────────────────────────────────────────────────────────────────────────
+*.backup
+*.bak
+*.old
+*.orig
+*.plist.backup.*
+
+# ────────────────────────────────────────────────────────────────────────────
+# Security - NEVER COMMIT THESE
+# ────────────────────────────────────────────────────────────────────────────
+# Compiled agent with hardcoded password
+/usr/local/bin/UnlockAgent
+# Private keys
+*.key
+*.pem
+*.p12
+*.pfx
+# Credentials
+credentials.json
+secrets.json
+
+# ────────────────────────────────────────────────────────────────────────────
+# Testing & Development
+# ────────────────────────────────────────────────────────────────────────────
+test-output/
+coverage/
+.nyc_output/
+
+# ────────────────────────────────────────────────────────────────────────────
+# Build Artifacts
+# ────────────────────────────────────────────────────────────────────────────
+build/
+dist/
+out/
+*.app
+*.dmg
+*.pkg
