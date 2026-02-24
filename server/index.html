@@ -278,7 +278,7 @@
                     
                     // Register as controller
                     ws.send(JSON.stringify({
-                        type: 'register',
+                        type: 'IDENTIFY',
                         role: 'controller'
                     }));
                     
@@ -325,22 +325,26 @@
             console.log('Received:', message);
 
             switch (message.type) {
+                case 'HANDSHAKE':
                 case 'greeting':
                     addLog(`Server: ${message.message}`, 'info');
                     break;
 
-                case 'client_status':
-                    const isOnline = message.status === 'online';
-                    updateMacStatus(isOnline, message.count);
+                case 'STATUS':
+                case 'MAC_ONLINE':
+                case 'MAC_OFFLINE':
+                    const count = message.macAgentsOnline || 0;
+                    const isOnline = count > 0;
+                    updateMacStatus(isOnline, count);
                     if (isOnline) {
-                        addLog(`✅ Mac agent is online (${message.count} connected)`, 'success');
+                        addLog(`✅ Mac agent is online (${count} connected)`, 'success');
                     } else {
                         addLog('⚠️ No Mac agents connected', 'info');
                     }
                     break;
 
-                case 'command_sent':
-                    addLog(`✅ Unlock command sent to ${message.clients} Mac(s)`, 'success');
+                case 'SUCCESS':
+                    addLog(`✅ ${message.message}`, 'success');
                     unlockBtn.classList.remove('sending');
                     unlockBtn.classList.add('enabled');
                     setTimeout(() => {
@@ -348,7 +352,7 @@
                     }, 1000);
                     break;
 
-                case 'error':
+                case 'ERROR':
                     addLog(`❌ Error: ${message.message}`, 'error');
                     unlockBtn.classList.remove('sending');
                     unlockBtn.classList.add('enabled');
