@@ -141,3 +141,12 @@ out/
 *.app
 *.dmg
 *.pkg
+
+# LOCAL CONFIG - NEVER COMMIT
+# Password-containing files
+macos-agent/UnlockAgent.swift
+macos-agent/config.local
+
+
+# Password files - DO NOT COMMIT
+macos-agent/UnlockAgent.swift
