@@ -46,6 +46,12 @@ cp UnlockAgent UnlockAgent.app/Contents/MacOS/UnlockAgent
 
 ### 5. Start It
 
+**Option A: Double-click (easiest)**
+
+Double-click `Start Unlock.command` in the project folder
+
+**Option B: Terminal**
+
 ```bash
 ./start-unlock.sh
 ```
@@ -65,6 +71,10 @@ You'll see:
 
 ### 7. Stop It
 
+**Option A: Double-click `Stop Unlock.command`**
+
+**Option B: Terminal**
+
 ```bash
 ./stop-unlock.sh
 ```
@@ -76,10 +86,10 @@ You'll see:
 **Scenario:** You're lending your laptop but don't want to share your password.
 
 **Solution:**
-1. Run `./start-unlock.sh` before lending
+1. Double-click `Start Unlock.command` (or run `./start-unlock.sh`)
 2. Show them the URL on their phone
 3. They can unlock without knowing your password
-4. Run `./stop-unlock.sh` when they return it
+4. Double-click `Stop Unlock.command` when they return it (or run `./stop-unlock.sh`)
 
 Only works on same WiFi. You control when it's active.
 
@@ -116,7 +126,7 @@ Only works on same WiFi. You control when it's active.
 ### "Permission denied" when running scripts
 
 ```bash
-chmod +x start-unlock.sh stop-unlock.sh
+chmod +x start-unlock.sh stop-unlock.sh Start\ Unlock.command Stop\ Unlock.command
 ```
 
 ### Password doesn't type
@@ -149,6 +159,8 @@ Make sure your Mac is **locked** first (Cmd+Ctrl+Q). If unlocked, keystrokes go 
 
 ```
 external_unlock/
+├── Start Unlock.command    # 🖱️ Double-click to start
+├── Stop Unlock.command     # 🖱️ Double-click to stop
 ├── start-unlock.sh         # ⭐ One command to start
 ├── stop-unlock.sh          # ⭐ One command to stop
 ├── server/
